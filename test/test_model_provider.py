@@ -19,7 +19,7 @@ ADAPTERS = {
 
 
 @pytest.mark.parametrize("provider_name", ADAPTERS)
-def test_get_model_dispatches_only_to_selected_adapter(
+def test_build_dispatches_only_to_selected_adapter(
     monkeypatch, provider_name
 ):
     monkeypatch.setenv("MODEL_PROVIDER", provider_name)
@@ -29,7 +29,7 @@ def test_get_model_dispatches_only_to_selected_adapter(
     for name, adapter in ADAPTERS.items():
         monkeypatch.setattr(adapter, "get", adapter_gets[name])
 
-    assert provider.get_model() is sentinel.model
+    assert provider.build() is sentinel.model
 
     for name, adapter_get in adapter_gets.items():
         if name == provider_name:
@@ -50,7 +50,7 @@ def test_get_model_dispatches_only_to_selected_adapter(
         "Google_VertexAI_Model_Garden",
     ],
 )
-def test_get_model_rejects_missing_or_invalid_provider(
+def test_build_rejects_missing_or_invalid_provider(
     monkeypatch, provider_name
 ):
     if provider_name is None:
@@ -63,7 +63,7 @@ def test_get_model_rejects_missing_or_invalid_provider(
         monkeypatch.setattr(adapter, "get", adapter_gets[name])
 
     with pytest.raises(ValueError) as exc_info:
-        provider.get_model()
+        provider.build()
 
     assert str(exc_info.value) == "Invalid MODEL_PROVIDER"
     for adapter_get in adapter_gets.values():
@@ -71,7 +71,7 @@ def test_get_model_rejects_missing_or_invalid_provider(
 
 
 @pytest.mark.parametrize("provider_name", ADAPTERS)
-def test_get_model_propagates_adapter_exception(
+def test_build_propagates_adapter_exception(
     monkeypatch, provider_name
 ):
     monkeypatch.setenv("MODEL_PROVIDER", provider_name)
@@ -83,7 +83,7 @@ def test_get_model_propagates_adapter_exception(
         monkeypatch.setattr(adapter, "get", adapter_gets[name])
 
     with pytest.raises(RuntimeError) as exc_info:
-        provider.get_model()
+        provider.build()
 
     assert exc_info.value is error
     for name, adapter_get in adapter_gets.items():
@@ -93,38 +93,21 @@ def test_get_model_propagates_adapter_exception(
             adapter_get.assert_not_called()
 
 
-def test_build_passes_model_to_agent_constructor_and_returns_agent(
-    monkeypatch,
-):
-    model = sentinel.model
-    agent = sentinel.agent
-    get_model = Mock(return_value=model)
-    create_deep_agent = Mock(return_value=agent)
-    monkeypatch.setattr(provider, "get_model", get_model)
-    monkeypatch.setattr(
-        provider.deepagents, "create_deep_agent", create_deep_agent
-    )
+def test_build_reads_model_provider_on_each_call(monkeypatch):
+    adapter_gets = {
+        name: Mock(return_value=getattr(sentinel, name)) for name in ADAPTERS
+    }
+    for name, adapter in ADAPTERS.items():
+        monkeypatch.setattr(adapter, "get", adapter_gets[name])
 
-    assert provider.build() is agent
+    monkeypatch.setenv("MODEL_PROVIDER", "AWS")
+    assert provider.build() is sentinel.AWS
 
-    get_model.assert_called_once_with()
-    create_deep_agent.assert_called_once_with(model=model)
+    monkeypatch.setenv("MODEL_PROVIDER", "Anthropic")
+    assert provider.build() is sentinel.Anthropic
 
-
-def test_build_propagates_model_selection_failure_without_creating_agent(
-    monkeypatch,
-):
-    error = ValueError("Invalid MODEL_PROVIDER")
-    get_model = Mock(side_effect=error)
-    create_deep_agent = Mock()
-    monkeypatch.setattr(provider, "get_model", get_model)
-    monkeypatch.setattr(
-        provider.deepagents, "create_deep_agent", create_deep_agent
-    )
-
-    with pytest.raises(ValueError) as exc_info:
-        provider.build()
-
-    assert exc_info.value is error
-    get_model.assert_called_once_with()
-    create_deep_agent.assert_not_called()
+    for name, adapter_get in adapter_gets.items():
+        if name in {"AWS", "Anthropic"}:
+            adapter_get.assert_called_once_with()
+        else:
+            adapter_get.assert_not_called()
