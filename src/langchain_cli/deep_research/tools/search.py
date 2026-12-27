@@ -25,6 +25,10 @@ class SearchTool:
                 ]
             )
         }
+        self.tavily_search = langchain.tools.tool(
+            self._tavily_search,
+            parse_docstring=True,
+        )
 
     def fetch_webpage_content(self, url: str, timeout: float = 10.0) -> str:
         """Fetch webpage and convert HTML to Markdown."""
@@ -38,8 +42,7 @@ class SearchTool:
         except Exception as e:
             return f"Error fetching webpage: {e}"
 
-    @langchain.tools.tool(parse_docstring=True)
-    def tavily_search(
+    def _tavily_search(
         self,
         query: str,
         max_results: typing.Annotated[
