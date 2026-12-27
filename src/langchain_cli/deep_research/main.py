@@ -29,7 +29,10 @@ def get_subagent_delegation_instructions(
     max_concurrent_research_units: int,
     max_researcher_iterations: int,
 ) -> str:
-    return _read_instruction_file("SUBAGENT_DELEGATION_INSTRUCTIONS.md").format(
+    delegation_instructions = _read_instruction_file(
+        "SUBAGENT_DELEGATION_INSTRUCTIONS.md",
+    )
+    return delegation_instructions.format(
         max_concurrent_research_units=max_concurrent_research_units,
         max_researcher_iterations=max_researcher_iterations,
     )

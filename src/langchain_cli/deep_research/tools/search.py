@@ -57,9 +57,8 @@ class SearchTool:
 
         Args:
             query: Search query to execute
-            max_results: Maximum number of results to return (default: 1)
+            max_results: Maximum number of results to return
             topic: Topic filter - 'general', 'news', or 'finance'
-            (default: 'general')
 
         Returns:
             Formatted search results with full webpage content
