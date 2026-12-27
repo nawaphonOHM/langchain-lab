@@ -7,7 +7,10 @@ from unittest.mock import Mock
 import pytest
 from langchain_core.messages import HumanMessage
 
-_CLI_MODULES = ("langchain_cli.langchain_cli_application", "deep_research")
+_CLI_MODULES = (
+    "langchain_cli.langchain_cli_application",
+    "langchain_cli.deep_research",
+)
 _MISSING = object()
 _SAMPLE_QUERY = (
     "What are the main differences between RAG and fine-tuning for LLM "
@@ -24,11 +27,16 @@ def fresh_cli_import_state():
     previous_app_attribute = getattr(
         cli_package, "langchain_cli_application", _MISSING
     )
+    previous_deep_research_attribute = getattr(
+        cli_package, "deep_research", _MISSING
+    )
 
     for name in _CLI_MODULES:
         sys.modules.pop(name, None)
     if previous_app_attribute is not _MISSING:
         delattr(cli_package, "langchain_cli_application")
+    if previous_deep_research_attribute is not _MISSING:
+        delattr(cli_package, "deep_research")
 
     try:
         yield
@@ -42,16 +50,24 @@ def fresh_cli_import_state():
             cli_package.langchain_cli_application = previous_app_attribute
         elif hasattr(cli_package, "langchain_cli_application"):
             delattr(cli_package, "langchain_cli_application")
+        if previous_deep_research_attribute is not _MISSING:
+            cli_package.deep_research = previous_deep_research_attribute
+        elif hasattr(cli_package, "deep_research"):
+            delattr(cli_package, "deep_research")
 
 
 @pytest.fixture
 def cli_context(monkeypatch):
     with fresh_cli_import_state():
-        deep_research_stub = types.ModuleType("deep_research")
+        deep_research_stub = types.ModuleType(
+            "langchain_cli.deep_research"
+        )
         research_runner = Mock()
         deep_research_factory = Mock(return_value=research_runner)
         deep_research_stub.DeepResearchMain = deep_research_factory
-        sys.modules["deep_research"] = deep_research_stub
+        cli_package = importlib.import_module("langchain_cli")
+        sys.modules["langchain_cli.deep_research"] = deep_research_stub
+        cli_package.deep_research = deep_research_stub
         application = importlib.import_module(
             "langchain_cli.langchain_cli_application"
         )

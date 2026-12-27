@@ -114,6 +114,9 @@ def test_instruction_helpers_read_and_format_local_files(
 def test_instruction_helpers_return_empty_strings_when_files_are_missing(
     monkeypatch, tmp_path, isolated_research_main
 ):
+    monkeypatch.setattr(
+        isolated_research_main, "__file__", str(tmp_path / "main.py")
+    )
     monkeypatch.chdir(tmp_path)
 
     assert isolated_research_main.get_research_workflow_instructions() == ""

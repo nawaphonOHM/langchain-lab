@@ -14,7 +14,7 @@ think like a human researcher with limited time. Follow these steps:
 4. **Execute narrower searcher as you gather information** - Fill in the gaps
 5. **Stop when you can answer confidently** - Don't keep searching for perfection
 
-**Tool Call Budgets** (Prevent excessive searching): 
+**Tool Call Budgets** (Prevent excessive searching):
 - **Simple queries**: Use 2-3 search tool calls maximum
 - **Complex queries**: Use up to 5 search tool calls maximum
 - **Always stop**: After 5 search tool calls if you cannot find the right sources

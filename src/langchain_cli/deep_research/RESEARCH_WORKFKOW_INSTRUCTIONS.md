@@ -53,7 +53,7 @@ Simply list items with details - no introduction needed:
 - End report with ### Sources section listing each numbered source
 - Number sources sequentially without gaps (1,2,3,4,...)
 - Format: [1] Source Title: URL (each on separate line for proper list rendering)
-- Example: 
+- Example:
 
 Some important finding [1]. Another key insight [2].
 

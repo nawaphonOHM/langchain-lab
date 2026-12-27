@@ -90,3 +90,6 @@ testpaths = ["test"]
 
 [project.scripts]
 entrypoint = "langchain_cli.langchain_cli_application:main"
+
+[tool.setuptools.package-data]
+"langchain_cli.deep_research" = ["*.md"]

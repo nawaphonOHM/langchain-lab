@@ -1,19 +1,15 @@
 import typing
 
-import deep_research
 import dotenv
 
-
-class DeepResearchTypedMessages(typing.TypedDict):
-    content: typing.NotRequired[str]
+from langchain_cli import deep_research
 
 
 def main() -> None:
     print("load .env...")
     dotenv.load_dotenv()
     print("load .env...Done")
-    messages: list[DeepResearchTypedMessages] = (deep_research
-                                                 .DeepResearchMain().run(
+    messages: list[typing.Any] = deep_research.DeepResearchMain().run(
         message=" ".join([
             "What",
             "are",
@@ -28,8 +24,10 @@ def main() -> None:
             "LLM",
             "applications?",
         ]),
-    ).get("messages", []))
+    ).get("messages", [])
 
     for message in messages:
-        if hasattr(message, "content"):
+        if isinstance(message, dict):
             print(message.get("content"))
+        elif hasattr(message, "content"):
+            print(message.content)

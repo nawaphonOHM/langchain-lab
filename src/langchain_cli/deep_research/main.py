@@ -11,45 +11,34 @@ import langchain_cli.deep_research.tools
 import langchain_cli.model_provider
 
 
-def get_research_workflow_instructions() -> str:
-    research_workflow_instructions_path = pathlib.Path(
-        "./RESEARCH_WORKFKOW_INSTRUCTIONS.md",
-    )
+def _read_instruction_file(filename: str) -> str:
+    instruction_path = pathlib.Path(filename)
+    if not instruction_path.exists():
+        instruction_path = pathlib.Path(__file__).resolve().parent / filename
 
-    if research_workflow_instructions_path.exists():
-        return research_workflow_instructions_path.read_text(encoding='utf-8')
-    else:
-        return ""
+    if instruction_path.exists():
+        return instruction_path.read_text(encoding="utf-8")
+    return ""
+
+
+def get_research_workflow_instructions() -> str:
+    return _read_instruction_file("RESEARCH_WORKFKOW_INSTRUCTIONS.md")
 
 
 def get_subagent_delegation_instructions(
     max_concurrent_research_units: int,
     max_researcher_iterations: int,
 ) -> str:
-    subagent_delegation_instructions_path = pathlib.Path(
-        "./SUBAGENT_DELEGATION_INSTRUCTIONS.md",
+    return _read_instruction_file("SUBAGENT_DELEGATION_INSTRUCTIONS.md").format(
+        max_concurrent_research_units=max_concurrent_research_units,
+        max_researcher_iterations=max_researcher_iterations,
     )
-
-    if subagent_delegation_instructions_path.exists():
-        return (subagent_delegation_instructions_path
-        .read_text(encoding='utf-8')
-        .format(
-            max_concurrent_research_units=max_concurrent_research_units,
-            max_researcher_iterations=max_researcher_iterations,
-        ))
-    else:
-        return ""
 
 
 def get_researcher_instructions() -> str:
-    researcher_instructions_path = pathlib.Path("./RESEARCHER_INSTRUCTIONS.md")
-
-    if researcher_instructions_path.exists():
-        return researcher_instructions_path.read_text(encoding='utf-8').format(
-            date=datetime.datetime.now().strftime("%Y-%m-%d"),
-        )
-    else:
-        return ""
+    return _read_instruction_file("RESEARCHER_INSTRUCTIONS.md").format(
+        date=datetime.datetime.now().strftime("%Y-%m-%d"),
+    )
 
 
 def build_deepagents_supported_message(
