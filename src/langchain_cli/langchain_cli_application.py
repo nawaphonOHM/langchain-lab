@@ -31,5 +31,7 @@ def main() -> None:
     ).get("messages", [])
 
     for message in messages:
-        if hasattr(message, "content"):
+        if isinstance(message, dict):
+            print(message.get("content"))
+        elif hasattr(message, "content"):
             print(message.content)
